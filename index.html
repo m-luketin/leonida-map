@@ -52,6 +52,8 @@ const key=d=>d[0]+"|"+d[1]+"|"+d[2]+"|"+d[3];
 // stunt jumps shown as completed in their in-game list (video of 2026-12-26), applied once
 const DONE_JUMPS=new Set(["Lake Leonida Lock East","Kelly River","County Route 62 Roadworks","Waste Transfer Services Pond","Waste Transfer Services North","Saputka River","Howe Dairy","Interstate 97 West","Interstate 97 East","West Kalaga Logging","Starlet Motel Construction","Kalaga Pond","Gellhorn Roadworks East","Mastodon U.S.A","Blackwell Sandrock","Gellhorn Roadworks West","Port Gellhorn Center of Praise & Purpose","Gellhorn Drive-In Theatre","Prairie Court","Dolly and Darrel Zimmermann Parking","West Vice-Dale County Broken Bridge","VCIA Concourse","SW 4th Avenue Construction","Cruda Y Asi","Vice Beach Police Headquarters","Harrison Harbor Parking","VCIA Storage Facility","Sixth & Harper Parking","Ocean Beach Plus Parking","Skorpen Brothers Recycling","Dalton Island Sculpture Park","Hamlet Backyard","Schlott Construction Key Lento","Key Lento Bridge East","Key Lento Bridge West"]);
 if(!S.seeded){S.seeded=1;S.crossed=true;D.forEach(d=>{if(d[0]==="J"&&DONE_JUMPS.has(d[1].replace(/ ?Stunt Jump ?/,"")))S.off[key(d)]=1});save()}
+// done since that video
+if(!S.seeded2){S.seeded2=1;S.off["J|Kalaga Ridge|-2358|13886"]=1;save()}
 const c=document.getElementById("c"),g=c.getContext("2d"),tip=document.getElementById("tip");
 let W,H,cx=1500,cz=0,k=.02,hover=null,queued=false;
 // map tiles and photos ship as small script files, fetched only when needed
