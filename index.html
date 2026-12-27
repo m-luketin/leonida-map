@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>Leonida map</title>
-<meta name="claude:search" content="A full-window pan and zoom map of hoops, stunts and watches left to find in GTA VI. Filter by type and click a pin to cross it off. Progress is saved on this device.">
+<meta name="claude:search" content="A full-window pan and zoom map of hoops, stunts and watches left to find in GTA VI. Filter by type and click a pin to cross it off. Progress is shared by everyone with the link.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1d3846;color:#eee;font:14px/1.4 system-ui,sans-serif}
 canvas{display:block;cursor:grab;touch-action:none}
@@ -31,7 +31,7 @@ button,#side a{font:inherit;display:block;width:100%;box-sizing:border-box;borde
 @media (max-height:500px){#panel{right:auto;width:300px}#side{left:auto;width:340px;top:0;height:auto;border-radius:0}}
 </style></head><body>
 <canvas id="c" aria-label="Map"></canvas>
-<div id="panel"><div id="top"><input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><button id="menu" aria-expanded="false">Filters</button></div><div id="hits"></div><div id="body"><div id="filters"></div><hr><label><input type="checkbox" id="route"> Plane route from Kelly County</label><div class="mut" id="routeinfo"></div><label><input type="checkbox" id="crossed"> Show done</label><div class="mut">Scroll or pinch to zoom, drag to move. Tap a pin for details. Zoom in: the line on a bridge is the angle to fly it (dashed yellow is a guess).<br>Map (recoloured) and spots: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#9ecbff">Open GTA 6 Map</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#9ecbff">CC BY 4.0</a>.</div></div></div>
+<div id="panel"><div id="top"><input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><button id="menu" aria-expanded="false">Filters</button></div><div id="hits"></div><div id="body"><div id="filters"></div><hr><label><input type="checkbox" id="route"> Plane route from Kelly County</label><div class="mut" id="routeinfo"></div><label><input type="checkbox" id="crossed"> Show done</label><div class="mut" id="sync" role="status"></div><div class="mut">Scroll or pinch to zoom, drag to move. Tap a pin for details. Zoom in: the line on a bridge is the angle to fly it (dashed yellow is a guess).<br>Map (recoloured) and spots: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#9ecbff">Open GTA 6 Map</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#9ecbff">CC BY 4.0</a>.</div></div></div>
 <div id="tip"></div><div id="full" role="dialog" aria-label="Photo, full screen" tabindex="-1"><img id="big" alt="Screenshot of this spot, enlarged"></div>
 <aside id="side" aria-label="Details"><button id="close" aria-label="Close">✕</button><div id="kind" class="mut"></div><h2 id="title"></h2><div id="place" class="mut"></div>
 <button id="cross"></button><div id="facts"></div>
@@ -51,9 +51,11 @@ const save=()=>{try{localStorage.setItem("leonidamap",JSON.stringify(S))}catch(e
 const key=d=>d[0]+"|"+d[1]+"|"+d[2]+"|"+d[3];
 // stunt jumps shown as completed in their in-game list (video of 2026-12-26), applied once
 const DONE_JUMPS=new Set(["Lake Leonida Lock East","Kelly River","County Route 62 Roadworks","Waste Transfer Services Pond","Waste Transfer Services North","Saputka River","Howe Dairy","Interstate 97 West","Interstate 97 East","West Kalaga Logging","Starlet Motel Construction","Kalaga Pond","Gellhorn Roadworks East","Mastodon U.S.A","Blackwell Sandrock","Gellhorn Roadworks West","Port Gellhorn Center of Praise & Purpose","Gellhorn Drive-In Theatre","Prairie Court","Dolly and Darrel Zimmermann Parking","West Vice-Dale County Broken Bridge","VCIA Concourse","SW 4th Avenue Construction","Cruda Y Asi","Vice Beach Police Headquarters","Harrison Harbor Parking","VCIA Storage Facility","Sixth & Harper Parking","Ocean Beach Plus Parking","Skorpen Brothers Recycling","Dalton Island Sculpture Park","Hamlet Backyard","Schlott Construction Key Lento","Key Lento Bridge East","Key Lento Bridge West"]);
+const BAKED=new Set(["J|Blackwell Sandrock|8136|1405","J|County Route 62 Roadworks|233|5983","J|Cruda Y Asi|13011|-601","J|Dalton Island Sculpture Park|13977|-5161","J|Dolly and Darrel Zimmermann Parking|12280|3110","J|Gellhorn Drive-In Theatre|-6947|8232","J|Gellhorn Roadworks East|-4401|7392","J|Gellhorn Roadworks West|-5671|7990","J|Hamlet Backyard|1976|-9671","J|Harrison Harbor Parking|12855|-1037","J|Howe Dairy|-3170|6394","J|Interstate 97 East|7953|3382","J|Interstate 97 West|7872|3510","J|Kalaga Pond|302|15528","J|Kelly River|516|6120","J|Key Lento Bridge East|191|-19225","J|Key Lento Bridge West|-166|-19430","J|Lake Leonida Lock East|5871|9785","J|Mastodon U.S.A|8076|2408","J|Ocean Beach Plus Parking|13508|-1035","J|Port Gellhorn Center of Praise & Purpose|-6271|8210","J|Prairie Court|-6932|7663","J|Saputka River|-3022|9040","J|Schlott Construction Key Lento|2504|-17302","J|Sixth & Harper Parking|13343|-903","J|Skorpen Brothers Recycling|3844|-6666","J|Starlet Motel Construction|-3950|6927","J|SW 4th Avenue Construction|6850|-3693","J|VCIA Concourse|4523|-4110","J|VCIA Storage Facility|5237|-4931","J|Vice Beach Police Headquarters|12943|-922","J|Waste Transfer Services North|3514|3469","J|Waste Transfer Services Pond|3510|4186","J|West Kalaga Logging|479|15249","J|West Vice-Dale County Broken Bridge|-3226|-1460","B|Gowing Railroad Bridge|-8436|8998","B|Draper Island South|-7513|9582","B|North Leonard County Overpass North|2416|12363","B|Kalaga River Railroad|2786|11539","B|Kalaga River Mouth|2977|11388","B|North Kelly County Overpass East|2488|11136","J|Bonanza Harbor|-618|19373","J|North Moreau Broken Bridge|786|19057","J|Grayson Rail Tunnel|-3257|15768","J|Kalaga Ramp|-904|15035","J|Mount Kalaga Visitor Center|1162|15299","J|Dock Coal Company Freeway|982|16779","J|Macalister Gold Mine|-324|18062","J|Moreau Coal Mound|1394|17433","J|US Route 628|1641|17521","J|Moreau Broken Bridge|1814|17380","J|Millport Harbor|7151|15215","J|Kalaga Roadside|4320|13991","J|Mount Kalaga Lookout Point|2775|13528","J|Kalaga Ridge|-2358|13886"]);
 if(!S.seeded){S.seeded=1;S.crossed=true;D.forEach(d=>{if(d[0]==="J"&&DONE_JUMPS.has(d[1].replace(/ ?Stunt Jump ?/,"")))S.off[key(d)]=1});save()}
 // done since that video
 if(!S.seeded3){S.seeded3=1;S.crossed=true;for(const q of ["B|Gowing Railroad Bridge|-8436|8998","B|Draper Island South|-7513|9582","B|North Leonard County Overpass North|2416|12363","B|Kalaga River Railroad|2786|11539","B|Kalaga River Mouth|2977|11388","B|North Kelly County Overpass East|2488|11136","J|Bonanza Harbor|-618|19373","J|North Moreau Broken Bridge|786|19057","J|Grayson Rail Tunnel|-3257|15768","J|Kalaga Ramp|-904|15035","J|Mount Kalaga Visitor Center|1162|15299","J|Dock Coal Company Freeway|982|16779","J|Macalister Gold Mine|-324|18062","J|Moreau Coal Mound|1394|17433","J|US Route 628|1641|17521","J|Moreau Broken Bridge|1814|17380","J|Millport Harbor|7151|15215","J|Kalaga Roadside|4320|13991","J|Mount Kalaga Lookout Point|2775|13528","J|Kalaga Ridge|-2358|13886"])S.off[q]=1;save()}
+if(!S.pend){S.pend={};D.forEach(d=>{const q=key(d);if(S.off[q]&&!BAKED.has(q))S.pend[q]=1});save()}
 const c=document.getElementById("c"),g=c.getContext("2d"),tip=document.getElementById("tip");
 let W,H,cx=1500,cz=0,k=.02,hover=null,queued=false;
 // map tiles and photos ship as small script files, fetched only when needed
@@ -168,7 +170,21 @@ $("q").oninput=()=>{cur=0;list()};
 $("q").onkeydown=e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();cur=Math.max(0,Math.min(hits.length-1,cur+(e.key==="ArrowDown"?1:-1)));list();const b=$("hits").children[cur];if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"&&hits[cur])go(hits[cur]);else if(e.key==="Escape"){e.stopPropagation();$("q").value="";list();$("q").blur()}};
 addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("q")){e.preventDefault();$("q").focus()}});
-$("cross").onclick=()=>{const q=key(sel);if(S.off[q])delete S.off[q];else S.off[q]=1;save();panel();open(sel)};
+$("cross").onclick=()=>{const q=key(sel);if(S.off[q])delete S.off[q];else S.off[q]=1;S.pend[q]=S.off[q]?1:0;save();panel();open(sel);sync()};
+// one shared list for everyone with the link. S.pend holds changes the server has not confirmed yet.
+const API="https://leonida-sync.vercel.app/api/ticks";let busy=false,again=false;
+async function sync(){if(busy){again=true;return}busy=true;const sent={...S.pend},n=Object.keys(sent).length;
+  try{const r=await fetch(API,{signal:AbortSignal.timeout(15000),...(n?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({changes:sent})}:{})});if(!r.ok)throw r.status;
+    const now={};for(const q of (await r.json()).done)now[q]=1;
+    for(const q in sent)if(S.pend[q]===sent[q])delete S.pend[q];
+    for(const q in S.pend)if(S.pend[q])now[q]=1;else delete now[q];
+    const a=Object.keys(now),same=a.length===Object.keys(S.off).length&&a.every(q=>S.off[q]);S.off=now;save();
+    if(!same){panel();if(sel){$("cross").textContent=S.off[key(sel)]?"Bring back":"Cross off";near()}draw()}
+    $("sync").textContent="Shared list, up to date."}
+  catch(e){again=false;$("sync").textContent=n?"Can't reach the shared list. Your ticks are kept here and will be sent.":"Can't reach the shared list right now. Retrying."}
+  busy=false;if(again){again=false;sync()}}
+const live=()=>{if(document.visibilityState==="visible")sync()};
+setInterval(live,15000);document.addEventListener("visibilitychange",live);addEventListener("online",live);
 addEventListener("keydown",e=>{if(e.key==="Escape")open(null)});
 const clamp=v=>Math.max(.008,Math.min(1,v));
 // zoom to nk while the map point under (x0,y0) moves to (x1,y1)
@@ -192,5 +208,5 @@ document.getElementById("route").checked=S.route;
 document.getElementById("route").onchange=e=>{S.route=e.target.checked;if(S.route)S.show.B=true;save();panel();draw()};
 document.getElementById("crossed").checked=S.crossed;
 document.getElementById("crossed").onchange=e=>{S.crossed=e.target.checked;save();draw()};
-onresize=size;panel();W=innerWidth;H=innerHeight;k=Math.min(W/34000,H/40000)||.02;size();
+onresize=size;panel();W=innerWidth;H=innerHeight;k=Math.min(W/34000,H/40000)||.02;size();sync();
 </script></body></html>
