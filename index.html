@@ -29,10 +29,9 @@ button,#side a{font:inherit;display:block;width:100%;box-sizing:border-box;borde
 #cross{position:sticky;top:-6px}#shot{max-height:300px}
 }
 @media (max-height:500px){#panel{right:auto;width:300px}#side{left:auto;width:340px;top:0;height:auto;border-radius:0}}
-#carry{display:block;background:#7b46e8;color:#fff;font-weight:600;text-align:center;text-decoration:none;border-radius:9px;padding:10px;margin:6px 0 10px;cursor:pointer}
 </style></head><body>
 <canvas id="c" aria-label="Map"></canvas>
-<div id="panel"><div id="top"><input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><button id="menu" aria-expanded="false">Filters</button></div><div id="hits"></div><div id="body"><div id="filters"></div><hr><label><input type="checkbox" id="route"> Plane route from Kelly County</label><div class="mut" id="routeinfo"></div><label><input type="checkbox" id="crossed"> Show done</label><a id="carry" target="_blank" rel="noopener"></a><div class="mut">Scroll or pinch to zoom, drag to move. Tap a pin for details. Zoom in: the line on a bridge is the angle to fly it (dashed yellow is a guess).<br>Map (recoloured) and spots: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#9ecbff">Open GTA 6 Map</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#9ecbff">CC BY 4.0</a>.</div></div></div>
+<div id="panel"><div id="top"><input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><button id="menu" aria-expanded="false">Filters</button></div><div id="hits"></div><div id="body"><div id="filters"></div><hr><label><input type="checkbox" id="route"> Plane route from Kelly County</label><div class="mut" id="routeinfo"></div><label><input type="checkbox" id="crossed"> Show done</label><div class="mut">Scroll or pinch to zoom, drag to move. Tap a pin for details. Zoom in: the line on a bridge is the angle to fly it (dashed yellow is a guess).<br>Map (recoloured) and spots: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#9ecbff">Open GTA 6 Map</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#9ecbff">CC BY 4.0</a>.</div></div></div>
 <div id="tip"></div><div id="full" role="dialog" aria-label="Photo, full screen" tabindex="-1"><img id="big" alt="Screenshot of this spot, enlarged"></div>
 <aside id="side" aria-label="Details"><button id="close" aria-label="Close">✕</button><div id="kind" class="mut"></div><h2 id="title"></h2><div id="place" class="mut"></div>
 <button id="cross"></button><div id="facts"></div>
@@ -54,14 +53,7 @@ const key=d=>d[0]+"|"+d[1]+"|"+d[2]+"|"+d[3];
 const DONE_JUMPS=new Set(["Lake Leonida Lock East","Kelly River","County Route 62 Roadworks","Waste Transfer Services Pond","Waste Transfer Services North","Saputka River","Howe Dairy","Interstate 97 West","Interstate 97 East","West Kalaga Logging","Starlet Motel Construction","Kalaga Pond","Gellhorn Roadworks East","Mastodon U.S.A","Blackwell Sandrock","Gellhorn Roadworks West","Port Gellhorn Center of Praise & Purpose","Gellhorn Drive-In Theatre","Prairie Court","Dolly and Darrel Zimmermann Parking","West Vice-Dale County Broken Bridge","VCIA Concourse","SW 4th Avenue Construction","Cruda Y Asi","Vice Beach Police Headquarters","Harrison Harbor Parking","VCIA Storage Facility","Sixth & Harper Parking","Ocean Beach Plus Parking","Skorpen Brothers Recycling","Dalton Island Sculpture Park","Hamlet Backyard","Schlott Construction Key Lento","Key Lento Bridge East","Key Lento Bridge West"]);
 if(!S.seeded){S.seeded=1;S.crossed=true;D.forEach(d=>{if(d[0]==="J"&&DONE_JUMPS.has(d[1].replace(/ ?Stunt Jump ?/,"")))S.off[key(d)]=1});save()}
 // done since that video
-if(!S.seeded2){S.seeded2=1;S.off["J|Kalaga Ridge|-2358|13886"]=1;save()}
-// ticks travel in the link: #t=<number of spots>.<one bit per spot>
-const HOME="https://m-luketin.github.io/leonida-map/";
-function pack(){const b=new Uint8Array(Math.ceil(D.length/8));D.forEach((d,i)=>{if(S.off[key(d)])b[i>>3]|=1<<(i&7)});return HOME+"#t="+D.length+"."+btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function unpack(){const m=/^#t=(\d+)\.([\w-]+)$/.exec(location.hash);if(!m||+m[1]!==D.length)return;
-  let b;try{b=atob(m[2].replace(/-/g,"+").replace(/_/g,"/"))}catch(e){return}
-  D.forEach((d,i)=>{if(b.charCodeAt(i>>3)>>(i&7)&1)S.off[key(d)]=1});S.crossed=true;save();history.replaceState(null,"",location.pathname)}
-unpack();
+if(!S.seeded3){S.seeded3=1;S.crossed=true;for(const q of ["B|Gowing Railroad Bridge|-8436|8998","B|Draper Island South|-7513|9582","B|North Leonard County Overpass North|2416|12363","B|Kalaga River Railroad|2786|11539","B|Kalaga River Mouth|2977|11388","B|North Kelly County Overpass East|2488|11136","J|Bonanza Harbor|-618|19373","J|North Moreau Broken Bridge|786|19057","J|Grayson Rail Tunnel|-3257|15768","J|Kalaga Ramp|-904|15035","J|Mount Kalaga Visitor Center|1162|15299","J|Dock Coal Company Freeway|982|16779","J|Macalister Gold Mine|-324|18062","J|Moreau Coal Mound|1394|17433","J|US Route 628|1641|17521","J|Moreau Broken Bridge|1814|17380","J|Millport Harbor|7151|15215","J|Kalaga Roadside|4320|13991","J|Mount Kalaga Lookout Point|2775|13528","J|Kalaga Ridge|-2358|13886"])S.off[q]=1;save()}
 const c=document.getElementById("c"),g=c.getContext("2d"),tip=document.getElementById("tip");
 let W,H,cx=1500,cz=0,k=.02,hover=null,queued=false;
 // map tiles and photos ship as small script files, fetched only when needed
@@ -200,9 +192,5 @@ document.getElementById("route").checked=S.route;
 document.getElementById("route").onchange=e=>{S.route=e.target.checked;if(S.route)S.show.B=true;save();panel();draw()};
 document.getElementById("crossed").checked=S.crossed;
 document.getElementById("crossed").onchange=e=>{S.crossed=e.target.checked;save();draw()};
-{const a=$("carry"),pub=location.href.startsWith(HOME),name=pub?"Copy link with my ticks":"Open public map with my ticks";a.textContent=name;a.href=pack();
-a.onpointerdown=a.onfocus=()=>{a.href=pack()};
-a.onclick=e=>{a.href=pack();if(!pub)return;e.preventDefault();navigator.clipboard.writeText(a.href).then(()=>{a.textContent="Copied";setTimeout(()=>a.textContent=name,1500)},()=>prompt("Copy this link",a.href))}}
-addEventListener("hashchange",()=>{unpack();$("crossed").checked=S.crossed;panel();draw()});
 onresize=size;panel();W=innerWidth;H=innerHeight;k=Math.min(W/34000,H/40000)||.02;size();
 </script></body></html>
