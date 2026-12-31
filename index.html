@@ -82,7 +82,7 @@ const visible=d=>(!S.easyB||d[0]!=="B"||EASY.has(D.indexOf(d)))&&S.show[d[0]]&&(
 const areas={};D.forEach(d=>{if(d[0]!=="W"&&d[4]){const a=areas[d[4]]||(areas[d[4]]=[0,0,0]);a[0]+=d[2];a[1]+=d[3];a[2]++}});
 const TURN=400,wrap=a=>{a=Math.abs(a)%(2*Math.PI);return a>Math.PI?2*Math.PI-a:a};
 // wide, straight water crossings, picked from the photos, in flying order
-const EASY_B=[274,275,272,273,270,271,446,447,444,486,448,87,449,445,475,372,280,410,353,414,60],EASY=new Set(EASY_B);
+const EASY_B=[274,275,272,273,270,271,446,447,444,486,448,87,449,445,475,372,280,410,353,414,60,74,75,490,468,467,376,374,50,26,375,67,57,16,68,290,469,337,470,338,90,438,89,266,264,265,385,238,389,386,384,248,247,62,277,377,409,93,38,95,36,394,53,308,52,51],EASY=new Set(EASY_B);
 const routeLeft=()=>(S.easyB?EASY_B:S.show.K?ROUTE_BK:ROUTE_B).filter(i=>S.show[D[i][0]]&&!S.off[key(D[i])]);
 let planKey="",planDirs=new Map();
 // pick which way to fly through each remaining bridge so the turns between them are smallest
