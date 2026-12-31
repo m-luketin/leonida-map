@@ -31,7 +31,7 @@ button,#side a{font:inherit;display:block;width:100%;box-sizing:border-box;borde
 @media (max-height:500px){#panel{right:auto;width:300px}#side{left:auto;width:340px;top:0;height:auto;border-radius:0}}
 </style></head><body>
 <canvas id="c" aria-label="Map"></canvas>
-<div id="panel"><div id="top"><input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><button id="menu" aria-expanded="false">Filters</button></div><div id="hits"></div><div id="body"><div id="filters"></div><hr><label><input type="checkbox" id="route"> Plane route from Kelly County</label><div class="mut" id="routeinfo"></div><label><input type="checkbox" id="crossed"> Show done</label><div class="mut" id="sync" role="status"></div><div class="mut">Scroll or pinch to zoom, drag to move. Tap a pin for details. Zoom in: the line on a bridge is the angle to fly it (dashed yellow is a guess).<br>Map (recoloured) and spots: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#9ecbff">Open GTA 6 Map</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#9ecbff">CC BY 4.0</a>.</div></div></div>
+<div id="panel"><div id="top"><input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><button id="menu" aria-expanded="false">Filters</button></div><div id="hits"></div><div id="body"><div id="filters"></div><hr><label><input type="checkbox" id="route"> Plane route from Kelly County</label><label><input type="checkbox" id="easyb"> Easy bridges only</label><div class="mut" id="routeinfo"></div><label><input type="checkbox" id="crossed"> Show done</label><div class="mut" id="sync" role="status"></div><div class="mut">Scroll or pinch to zoom, drag to move. Tap a pin for details. Zoom in: the line on a bridge is the angle to fly it (dashed yellow is a guess).<br>Map (recoloured) and spots: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#9ecbff">Open GTA 6 Map</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#9ecbff">CC BY 4.0</a>.</div></div></div>
 <div id="tip"></div><div id="full" role="dialog" aria-label="Photo, full screen" tabindex="-1"><img id="big" alt="Screenshot of this spot, enlarged"></div>
 <aside id="side" aria-label="Details"><button id="close" aria-label="Close">✕</button><div id="kind" class="mut"></div><h2 id="title"></h2><div id="place" class="mut"></div>
 <button id="cross"></button><div id="facts"></div>
@@ -78,10 +78,12 @@ function tiles(q,ox,oz,s,w,h,p){const need=s*p,top=need>.4?9:need>.1?8:7;q.image
       const i=tile(z,x,y);if(!i||!i.complete||!i.naturalWidth)continue;
       const X=(x-3*n)*tw-31611,Y=39131-(y-3*n)*th;q.drawImage(i,w/2+(X-ox)*s,h/2-(Y-oz)*s,tw*s+.6,th*s+.6)}}}
 const sx=x=>W/2+(x-cx)*k,sy=z=>H/2-(z-cz)*k;
-const visible=d=>S.show[d[0]]&&(S.crossed||!S.off[key(d)]);
+const visible=d=>(!S.easyB||d[0]!=="B"||EASY.has(D.indexOf(d)))&&S.show[d[0]]&&(S.crossed||!S.off[key(d)]);
 const areas={};D.forEach(d=>{if(d[0]!=="W"&&d[4]){const a=areas[d[4]]||(areas[d[4]]=[0,0,0]);a[0]+=d[2];a[1]+=d[3];a[2]++}});
 const TURN=400,wrap=a=>{a=Math.abs(a)%(2*Math.PI);return a>Math.PI?2*Math.PI-a:a};
-const routeLeft=()=>(S.show.K?ROUTE_BK:ROUTE_B).filter(i=>S.show[D[i][0]]&&!S.off[key(D[i])]);
+// wide, straight water crossings, picked from the photos, in flying order
+const EASY_B=[274,275,272,273,270,271,446,447,444,486,448,87,449,445,475,372,280,410,353,414,60],EASY=new Set(EASY_B);
+const routeLeft=()=>(S.easyB?EASY_B:S.show.K?ROUTE_BK:ROUTE_B).filter(i=>S.show[D[i][0]]&&!S.off[key(D[i])]);
 let planKey="",planDirs=new Map();
 // pick which way to fly through each remaining bridge so the turns between them are smallest
 function plan(ids){const id=ids.join();if(id===planKey)return planDirs;planKey=id;planDirs=new Map();if(!ids.length)return planDirs;
@@ -209,7 +211,9 @@ if(S.easy!==2){S.easy=2;for(const t in T)S.show[t]=t==="J"||t==="P"||t==="Y";S.r
 if(!S.watchesOn){S.watchesOn=true;S.show.W=true;save()}
 if(S.route)S.show.B=true;
 document.getElementById("route").checked=S.route;
-document.getElementById("route").onchange=e=>{S.route=e.target.checked;if(S.route)S.show.B=true;save();panel();draw()};
+document.getElementById("easyb").checked=!!S.easyB;
+document.getElementById("easyb").onchange=e=>{S.easyB=S.route=e.target.checked;document.getElementById("route").checked=S.route;if(S.easyB)S.show.B=true;save();panel();draw()};
+document.getElementById("route").onchange=e=>{S.route=e.target.checked;if(!S.route){S.easyB=false;document.getElementById("easyb").checked=false}if(S.route)S.show.B=true;save();panel();draw()};
 document.getElementById("crossed").checked=S.crossed;
 document.getElementById("crossed").onchange=e=>{S.crossed=e.target.checked;save();draw()};
 onresize=size;panel();W=innerWidth;H=innerHeight;k=Math.min(W/34000,H/40000)||.02;size();sync();
