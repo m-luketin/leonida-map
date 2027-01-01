@@ -15,7 +15,7 @@ hr{border:0;border-top:1px solid #444}
 #side h2{font-size:19px;margin:6px 0 2px;padding-right:30px}#side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#9a95b0;margin:16px 0 4px}#side p{margin:0}
 #shot{display:block;max-width:100%;max-height:420px;margin:6px auto 0;border-radius:10px;width:100%;object-fit:contain}#view{width:100%;border-radius:10px;display:block;margin-top:6px}
 button,#side a{font:inherit;display:block;width:100%;box-sizing:border-box;border:0;border-radius:9px;padding:11px;margin-top:10px;background:#302e40;color:#eee;text-align:center;text-decoration:none;cursor:pointer}
-#cross{background:#7b46e8;font-weight:600}#close{position:absolute;right:12px;top:10px;width:34px;padding:6px;margin:0}
+#cross{background:#7b46e8;font-weight:600}#danger.on{background:#c1121f}#close{position:absolute;right:12px;top:10px;width:34px;padding:6px;margin:0}
 #panel{max-height:calc(100% - 28px);overflow:auto;box-sizing:border-box;width:270px}
 #q{width:100%;box-sizing:border-box;font:inherit;background:#0f0e15;color:#eee;border:1px solid #555;border-radius:8px;padding:8px 10px;margin-bottom:6px}
 #hits button{text-align:left;margin:0 0 4px;padding:7px 9px}#hits button.on{background:#4a3a7a}#hits:not(:empty){max-height:45vh;overflow:auto;margin-bottom:8px;border-bottom:1px solid #444}
@@ -34,7 +34,7 @@ button,#side a{font:inherit;display:block;width:100%;box-sizing:border-box;borde
 <div id="panel"><div id="top"><input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"><button id="menu" aria-expanded="false">Filters</button></div><div id="hits"></div><div id="body"><div id="filters"></div><hr><label><input type="checkbox" id="route"> Plane route from Kelly County</label><label><input type="checkbox" id="easyb"> Route: easy bridges (★) only</label><div class="mut" id="routeinfo"></div><label><input type="checkbox" id="crossed"> Show done</label><div class="mut" id="sync" role="status"></div><div class="mut">Scroll or pinch to zoom, drag to move. Tap a pin for details. Zoom in: the line on a bridge is the angle to fly it (dashed yellow is a guess).<br>Map (recoloured) and spots: <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noopener" style="color:#9ecbff">Open GTA 6 Map</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:#9ecbff">CC BY 4.0</a>.</div></div></div>
 <div id="tip"></div><div id="full" role="dialog" aria-label="Photo, full screen" tabindex="-1"><img id="big" alt="Screenshot of this spot, enlarged"></div>
 <aside id="side" aria-label="Details"><button id="close" aria-label="Close">✕</button><div id="kind" class="mut"></div><h2 id="title"></h2><div id="place" class="mut"></div>
-<button id="cross"></button><div id="facts"></div>
+<button id="cross"></button><button id="danger"></button><div id="facts"></div>
 <h3>Photo</h3><img id="shot" alt="Screenshot of this spot"><div id="noshot" class="mut">No photo for this one.</div><h3>On the map</h3><canvas id="view" width="688" height="480"></canvas>
 <a id="more" target="_blank" rel="noopener">Open this spot on Open GTA 6 Map</a><a id="search" target="_blank" rel="noopener">Search for more pictures</a></aside>
 <script>
@@ -78,6 +78,9 @@ function tiles(q,ox,oz,s,w,h,p){const need=s*p,top=need>.4?9:need>.1?8:7;q.image
       const i=tile(z,x,y);if(!i||!i.complete||!i.naturalWidth)continue;
       const X=(x-3*n)*tw-31611,Y=39131-(y-3*n)*th;q.drawImage(i,w/2+(X-ox)*s,h/2-(Y-oz)*s,tw*s+.6,th*s+.6)}}}
 const sx=x=>W/2+(x-cx)*k,sy=z=>H/2-(z-cz)*k;
+// danger marks live in the same shared list as the ticks, under "!" + the pin's key
+const danger=d=>!!S.off["!"+key(d)];
+function glow(q,x,y,r){q.save();q.shadowColor="#ff0000";q.shadowBlur=r*2;q.fillStyle="#ff1020";q.globalAlpha=.55;q.beginPath();q.arc(x,y,r+8,0,7);q.fill();q.globalAlpha=1;q.beginPath();q.arc(x,y,r+4,0,7);q.fill();q.restore()}
 const visible=d=>S.show[d[0]]&&(S.crossed||!S.off[key(d)]);
 const areas={};D.forEach(d=>{if(d[0]!=="W"&&d[4]){const a=areas[d[4]]||(areas[d[4]]=[0,0,0]);a[0]+=d[2];a[1]+=d[3];a[2]++}});
 const TURN=400,wrap=a=>{a=Math.abs(a)%(2*Math.PI);return a>Math.PI?2*Math.PI-a:a};
@@ -112,7 +115,7 @@ function draw(){
     g.beginPath();g.moveTo(x,y);g.bezierCurveTo(...p.slice(2));g.strokeStyle="#111";g.lineWidth=5;g.stroke();g.strokeStyle=col;g.lineWidth=2.5;g.stroke();
     if(l>40){const mx=(p[0]+3*p[2]+3*p[4]+p[6])/8,my=(p[1]+3*p[3]+3*p[5]+p[7])/8,q=Math.atan2(p[7]+p[5]-p[3]-p[1],p[6]+p[4]-p[2]-p[0]);g.beginPath();g.moveTo(mx-8*Math.cos(q-.5),my-8*Math.sin(q-.5));g.lineTo(mx,my);g.lineTo(mx-8*Math.cos(q+.5),my-8*Math.sin(q+.5));g.stroke()}}
   for(const d of D){if(!visible(d))continue;const x=sx(d[2]),y=sy(d[3]);if(x<-10||y<-10||x>W+10||y>H+10)continue;
-    if(S.off[key(d)]){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle="#2b2b33";g.fill();g.lineWidth=1.5;g.strokeStyle=T[d[0]][1];g.stroke();g.beginPath();g.moveTo(x-r*.55,y);g.lineTo(x-r*.1,y+r*.45);g.lineTo(x+r*.6,y-r*.4);g.lineWidth=2;g.strokeStyle="#5cf08a";g.stroke();continue}g.beginPath();g.arc(x,y,d===hover?r+3:r,0,7);g.fillStyle=T[d[0]][1];g.fill();g.lineWidth=1.5;g.strokeStyle="#111";g.stroke();
+    if(S.off[key(d)]){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle="#2b2b33";g.fill();g.lineWidth=1.5;g.strokeStyle=T[d[0]][1];g.stroke();g.beginPath();g.moveTo(x-r*.55,y);g.lineTo(x-r*.1,y+r*.45);g.lineTo(x+r*.6,y-r*.4);g.lineWidth=2;g.strokeStyle="#5cf08a";g.stroke();continue}if(danger(d))glow(g,x,y,r);g.beginPath();g.arc(x,y,d===hover?r+3:r,0,7);g.fillStyle=T[d[0]][1];g.fill();g.lineWidth=1.5;g.strokeStyle="#111";g.stroke();
     if(d[0]==="V"){g.font="18px system-ui";g.fillText("✈️",x,y+6)}
     const gt=GATES[D.indexOf(d)];if(gt&&k>.045&&!S.off[key(d)]){const hd=P.get(D.indexOf(d));gate(g,x,y,hd??gt[0],38,hd!=null,gt[1]);g.beginPath();g.arc(x,y,r*.7,0,7);g.fillStyle=T.B[1];g.fill()}
     if(d[0]==="B"&&EASY.has(D.indexOf(d)))star(x,y,r+3)}
@@ -142,7 +145,7 @@ const title=d=>d[0]==="H"?"Hoop in "+d[4]:d[1];
 function fact(h,t){if(!t)return;const a=document.createElement("h3");a.textContent=h;const p=document.createElement("p");p.textContent=t;$("facts").appendChild(a);$("facts").appendChild(p)}
 function near(){const v=$("view"),q=v.getContext("2d");const z=688/1400;q.fillStyle="#01a6c6";q.fillRect(0,0,688,480);
   tiles(q,sel[2],sel[3],z,688,480,1);
-  for(const d of D){if(!S.show[d[0]]||d===sel||S.off[key(d)])continue;const x=344+(d[2]-sel[2])*z,y=240-(d[3]-sel[3])*z;if(x<0||y<0||x>688||y>480)continue;q.beginPath();q.arc(x,y,9,0,7);q.fillStyle=T[d[0]][1];q.fill();q.lineWidth=3;q.strokeStyle="#111";q.stroke()}
+  for(const d of D){if(!S.show[d[0]]||d===sel||S.off[key(d)])continue;const x=344+(d[2]-sel[2])*z,y=240-(d[3]-sel[3])*z;if(x<0||y<0||x>688||y>480)continue;if(danger(d))glow(q,x,y,12);q.beginPath();q.arc(x,y,9,0,7);q.fillStyle=T[d[0]][1];q.fill();q.lineWidth=3;q.strokeStyle="#111";q.stroke()}
   {const gt=GATES[D.indexOf(sel)];if(gt){const hd=S.route?plan(routeLeft()).get(D.indexOf(sel)):null;gate(q,344,240,hd??gt[0],150,hd!=null,gt[1])}}
   q.beginPath();q.arc(344,240,24,0,7);q.lineWidth=7;q.strokeStyle="#e0004d";q.stroke();q.beginPath();q.arc(344,240,9,0,7);q.fillStyle=T[sel[0]][1];q.fill()}
 // phones get the details as a bottom sheet, so keep the picked pin in the strip above it
@@ -151,7 +154,7 @@ const menu=on=>{$("panel").classList.toggle("open",on);$("menu").setAttribute("a
 function open(d){sel=d;if(!d){$("side").style.display="none";draw();return}
   menu(false);if(phone()&&sy(d[3])>H*.3)lift(d);
   $("side").style.display="block";$("kind").textContent=(T[d[0]][0])+(EASY.has(D.indexOf(d))?" · ★ easy":"");$("title").textContent=title(d);$("place").textContent=d[4]||"";
-  $("cross").textContent=S.off[key(d)]?"Bring back":"Cross off";$("facts").textContent="";
+  buttons();$("facts").textContent="";
   const at=D.indexOf(d),gt=GATES[at];if(S.route){const n=routeLeft().indexOf(at);if(n>=0)fact("Route stop",String(n+1))}
   if(gt){const hd=S.route?plan(routeLeft()).get(at):null;fact("Which way through",(hd!=null?"Come in from the "+compass(hd+Math.PI)+", heading "+compass(hd)+".":"Fly it heading "+compass(gt[0])+" or "+compass(gt[0]+Math.PI)+".")+(gt[1]?"":" Roads cross here, so this angle is a guess: look before you commit."))}
   fact("Where it is",d[6]||"No written description for this one.");fact("Bonus challenge (not needed)",d[7]);fact("Par time",d[8]);
@@ -178,7 +181,9 @@ $("q").oninput=()=>{cur=0;list()};
 $("q").onkeydown=e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();cur=Math.max(0,Math.min(hits.length-1,cur+(e.key==="ArrowDown"?1:-1)));list();const b=$("hits").children[cur];if(b&&b.scrollIntoView)b.scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"&&hits[cur])go(hits[cur]);else if(e.key==="Escape"){e.stopPropagation();$("q").value="";list();$("q").blur()}};
 addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==$("q")){e.preventDefault();$("q").focus()}});
-$("cross").onclick=()=>{const q=key(sel);if(S.off[q])delete S.off[q];else S.off[q]=1;S.pend[q]=S.off[q]?1:0;save();panel();open(sel);sync()};
+function buttons(){$("cross").textContent=S.off[key(sel)]?"Bring back":"Cross off";const on=danger(sel);$("danger").textContent=on?"Remove danger mark":"Mark as dangerous";$("danger").className=on?"on":""}
+const flip=q=>{if(S.off[q])delete S.off[q];else S.off[q]=1;S.pend[q]=S.off[q]?1:0;save();panel();open(sel);sync()};
+$("cross").onclick=()=>flip(key(sel));$("danger").onclick=()=>flip("!"+key(sel));
 // one shared list for everyone with the link. S.pend holds changes the server has not confirmed yet.
 const API="https://leonida-sync.vercel.app/api/ticks";let busy=false,again=false;
 async function sync(){if(busy){again=true;return}busy=true;const sent={...S.pend},n=Object.keys(sent).length;
@@ -187,7 +192,7 @@ async function sync(){if(busy){again=true;return}busy=true;const sent={...S.pend
     for(const q in sent)if(S.pend[q]===sent[q])delete S.pend[q];
     for(const q in S.pend)if(S.pend[q])now[q]=1;else delete now[q];
     const a=Object.keys(now),same=a.length===Object.keys(S.off).length&&a.every(q=>S.off[q]);S.off=now;save();
-    if(!same){panel();if(sel){$("cross").textContent=S.off[key(sel)]?"Bring back":"Cross off";near()}draw()}
+    if(!same){panel();if(sel){buttons();near()}draw()}
     $("sync").textContent="Shared list, up to date."}
   catch(e){again=false;$("sync").textContent=n?"Can't reach the shared list. Your ticks are kept here and will be sent.":"Can't reach the shared list right now. Retrying."}
   busy=false;if(again){again=false;sync()}}
